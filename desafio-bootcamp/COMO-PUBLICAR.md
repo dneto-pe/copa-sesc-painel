@@ -44,22 +44,14 @@ SCRIPT_URL: 'https://script.google.com/macros/s/XXXXXXXX/exec',
 
 Enquanto esse campo estiver vazio, o app mostra a faixa **MODO DE TESTE** e as inscrições ficam só no aparelho de quem testou.
 
-## Passo 4: preencher exercícios e intensidade
+## Passo 4: circuito e tempos-limite
 
-Ainda no `index.html`, logo abaixo, fica o bloco `NIVEIS`. Basta escrever entre as aspas e colchetes:
+No `index.html`, logo abaixo do bloco `CONFIG`, ficam:
 
-```js
-{
-  id: 'Iniciante', barras: 1,
-  resumo: 'Para quem está começando ou treina há pouco tempo.',
-  exercicios: ['20 agachamentos livres', '10 flexões com joelho apoiado', 'Corrida de 200 m'],
-  intensidade: 'Leve a moderada – 3 rodadas, até 15 minutos',
-},
-```
+- **`CIRCUITO`**: as 4 estações, com exercícios e repetições (iguais para todos os níveis).
+- **`TEMPO_LIMITE`**: os minutos para cada naipe, faixa etária e nível, na ordem `[Iniciante, Intermediário, Avançado]`.
 
-Enquanto estiverem vazios, aparece "A organização vai divulgar em breve". Se preferir, me mande os textos e eu preencho.
-
-Para informar o horário do evento, preencha `HORARIO: '7h'` no mesmo bloco `CONFIG`.
+O app mostra a cada atleta o tempo-limite da sua própria categoria e naipe, e o repete no termo e no comprovante.
 
 ---
 

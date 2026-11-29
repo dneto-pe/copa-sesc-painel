@@ -185,6 +185,24 @@ button,input,select{font:inherit;color:inherit}
 .nivel .det ul{margin:0;padding-left:20px}
 .nivel .det li{margin:2px 0}
 .nivel .det p{margin:0}
+.circuito{background:var(--painel);border:1px solid var(--borda);border-radius:var(--raio);padding:14px;margin-bottom:6px}
+.circ-tit{font-family:var(--titulo);font-weight:800;font-style:italic;text-transform:uppercase;font-size:22px;color:var(--laranja);margin-bottom:8px}
+.circ-tit small{font-family:var(--corpo);font-style:normal;font-weight:600;text-transform:none;font-size:13px;color:var(--texto2);margin-left:6px}
+.circ-est{background:#0f0f0f;border-radius:10px;padding:10px 12px}
+.circ-est b{font-family:var(--titulo);font-weight:800;font-style:italic;text-transform:uppercase;font-size:17px;letter-spacing:.3px}
+.circ-est ul{list-style:none;margin:4px 0 0;padding:0}
+.circ-est li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #222;font-size:15px}
+.circ-est li:first-child{border-top:0}
+.circ-est li span{font-weight:700}
+.circ-est li i{font-weight:500;color:var(--texto2);font-style:normal;font-size:13px}
+.circ-est li em{font-style:normal;color:var(--laranja);font-weight:700;text-align:right;font-size:14px;max-width:45%}
+.circ-volta{display:flex;align-items:center;gap:8px;color:var(--texto2);font-size:14px;font-weight:600;padding:7px 4px}
+.circ-volta svg{width:20px;height:20px;color:var(--laranja)}
+.circ-nota{margin:10px 0 0;font-size:14px;color:var(--texto2)}
+.circ-nota b{color:var(--texto)}
+.nivel .limite{display:flex;align-items:baseline;justify-content:space-between;border-top:1px dashed var(--borda);padding-top:10px}
+.nivel .limite span{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--laranja);font-weight:700}
+.nivel .limite b{font-family:var(--titulo);font-weight:900;font-style:italic;font-size:38px;line-height:1}
 .a-definir{color:var(--texto2);font-style:italic;font-size:14px;background:#141414;border:1px dashed #444;border-radius:10px;padding:8px 10px}
 
 /* ---------- PAR-Q ---------- */
@@ -433,7 +451,9 @@ button,input,select{font:inherit;color:inherit}
   <!-- =============== 3. NÍVEL =============== -->
   <section class="tela etapa oculto" id="t-nivel">
     <h2>Seu <em>nível</em></h2>
-    <p class="intro">Leia os exercícios e a intensidade de cada nível e escolha o que combina com o seu condicionamento hoje.</p>
+    <p class="intro">Os exercícios são os mesmos para todos. O que muda entre os níveis é o <b>tempo-limite</b> para completar o circuito.</p>
+    <div class="circuito" id="circuito"></div>
+    <div class="subtitulo">Escolha seu nível <small id="nivelCat" style="font-family:var(--corpo);font-style:normal;font-weight:600;text-transform:none;color:var(--texto2);font-size:14px;margin-left:6px"></small></div>
     <div id="listaNiveis" role="radiogroup" aria-label="Nível"></div>
     <div class="aviso vermelho oculto" id="avisoNivel" role="alert">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
@@ -520,33 +540,40 @@ const CONFIG = {
 };
 
 /* -----------------------------------------------------------------
-   NÍVEIS — preencha os exercícios e a intensidade de cada nível.
-   Basta escrever entre as aspas. Enquanto estiver vazio, o app
-   mostra "A organização vai divulgar em breve".
-   Exemplo:
-     exercicios: ['20 agachamentos livres', '10 flexões de braço', 'Corrida de 400 m'],
-     intensidade: 'Moderada – 3 rodadas, ritmo livre, até 20 minutos',
+   CIRCUITO — igual para todos os níveis
    ----------------------------------------------------------------- */
-const NIVEIS = [
-  {
-    id: 'Iniciante', barras: 1,
-    resumo: 'Para quem está começando ou treina há pouco tempo.',
-    exercicios: [],
-    intensidade: '',
-  },
-  {
-    id: 'Intermediário', barras: 2,
-    resumo: 'Para quem já treina com regularidade.',
-    exercicios: [],
-    intensidade: '',
-  },
-  {
-    id: 'Avançado', barras: 3,
-    resumo: 'Para quem treina forte e tem boa experiência em treinos funcionais.',
-    exercicios: [],
-    intensidade: '',
-  },
+const CIRCUITO = [
+  { estacao: 'Estação 1', ex: [['Thruster', 'agachamento + desenvolvimento', '12 repetições'],
+                               ['Russian twist', 'abdominal oblíquo', '20 repetições (10 de cada lado)']] },
+  { volta: true },
+  { estacao: 'Estação 2', ex: [['Push-up', 'flexão de braço', '10 repetições'],
+                               ['Swing', 'kettlebell', '15 repetições']] },
+  { volta: true },
+  { estacao: 'Estação 3', ex: [['Split squat', 'avanço alternado', '16 repetições (8 cada perna)'],
+                               ['Abdominal remador', '', '15 repetições']] },
+  { volta: true },
+  { estacao: 'Estação 4', ex: [['Burpee', '', '10 repetições'],
+                               ['Deadlift', 'levantamento terra', '12 repetições']] },
 ];
+
+/* NÍVEIS — o que muda entre eles é o tempo-limite (em minutos) */
+const NIVEIS = [
+  { id: 'Iniciante',     barras: 1, resumo: 'Ritmo tranquilo, com foco na técnica. Para quem está começando ou treina há pouco tempo.' },
+  { id: 'Intermediário', barras: 2, resumo: 'Ritmo moderado e constante. Para quem já treina com regularidade.' },
+  { id: 'Avançado',      barras: 3, resumo: 'Ritmo forte do início ao fim. Para quem tem boa experiência em treinos funcionais.' },
+];
+// [Iniciante, Intermediário, Avançado]
+const TEMPO_LIMITE = {
+  Feminino:  { '18 a 29 anos': [14, 11, 8],  '30 a 39 anos': [15, 12, 9],
+               '40 a 49 anos': [16, 13, 10], '50 a 59 anos': [18, 14, 11] },
+  Masculino: { '18 a 29 anos': [12, 10, 7],  '30 a 39 anos': [13, 11, 8],
+               '40 a 49 anos': [14, 12, 9],  '50 a 59 anos': [16, 13, 10] },
+};
+function tempoLimite(nivelId){
+  const t = (TEMPO_LIMITE[dados.sexo] || {})[dados.categoria];
+  const i = NIVEIS.findIndex((n) => n.id === nivelId);
+  return t && i >= 0 ? t[i] : null;
+}
 
 /* PAR-Q — versão padrão (7 perguntas) */
 const PARQ = [
@@ -611,20 +638,27 @@ function marcaErro(campo, msg){ const el = document.querySelector('[data-campo="
 function limpaErro(campo){ const el = document.querySelector('[data-campo="'+campo+'"]'); if (el) el.classList.remove('invalido');
   $('#avisoDados').classList.add('oculto'); }
 
-/* ---------- monta níveis ---------- */
-$('#listaNiveis').innerHTML = NIVEIS.map((n) => {
-  const ex = (n.exercicios || []).filter((x) => String(x).trim());
-  const exHtml = ex.length ? '<ul>' + ex.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>'
-                           : '<div class="a-definir">A organização vai divulgar os exercícios em breve.</div>';
-  const inHtml = String(n.intensidade || '').trim() ? '<p>' + esc(n.intensidade) + '</p>'
-                           : '<div class="a-definir">A definir pela organização.</div>';
-  return '<label class="nivel"><input type="radio" name="nivel" value="' + esc(n.id) + '">' +
-    '<div class="card"><div class="cab"><span class="marca"></span><span class="nome">' + esc(n.id) + '</span>' +
-    '<span class="barras" aria-hidden="true">' + [1,2,3].map((i) => '<i' + (i <= n.barras ? ' class="on"' : '') + '></i>').join('') + '</span></div>' +
-    '<div class="resumo">' + esc(n.resumo) + '</div>' +
-    '<div class="det"><div><h4>Exercícios</h4>' + exHtml + '</div><div><h4>Intensidade</h4>' + inHtml + '</div></div></div></label>';
-}).join('');
-document.querySelectorAll('input[name=nivel]').forEach((r) => r.addEventListener('change', () => $('#avisoNivel').classList.add('oculto')));
+/* ---------- monta circuito e níveis ---------- */
+$('#circuito').innerHTML = '<div class="circ-tit">O circuito <small>igual para todos os níveis</small></div>' +
+  CIRCUITO.map((c) => c.volta
+    ? '<div class="circ-volta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 3 3 3 1M11 15l-2-4"/></svg>1 volta correndo na quadra</div>'
+    : '<div class="circ-est"><b>' + esc(c.estacao) + '</b><ul>' + c.ex.map(([n, d, r]) =>
+        '<li><span>' + esc(n) + (d ? ' <i>(' + esc(d) + ')</i>' : '') + '</span><em>' + esc(r) + '</em></li>').join('') + '</ul></div>').join('') +
+  '<p class="circ-nota">Vence o desafio quem completar todo o circuito dentro do <b>tempo-limite</b> do seu nível. O cronômetro corre do início da Estação 1 até a última repetição da Estação 4.</p>';
+
+function montaNiveis(){
+  const sel = dados.nivel;
+  $('#nivelCat').textContent = dados.sexo + ' · ' + dados.categoria;
+  $('#listaNiveis').innerHTML = NIVEIS.map((n) => {
+    const t = tempoLimite(n.id);
+    return '<label class="nivel"><input type="radio" name="nivel" value="' + esc(n.id) + '"' + (sel === n.id ? ' checked' : '') + '>' +
+      '<div class="card"><div class="cab"><span class="marca"></span><span class="nome">' + esc(n.id) + '</span>' +
+      '<span class="barras" aria-hidden="true">' + [1,2,3].map((i) => '<i' + (i <= n.barras ? ' class="on"' : '') + '></i>').join('') + '</span></div>' +
+      '<div class="resumo">' + esc(n.resumo) + '</div>' +
+      '<div class="limite"><span>Seu tempo-limite</span><b>' + (t ? t + ' min' : '—') + '</b></div></div></label>';
+  }).join('');
+  document.querySelectorAll('input[name=nivel]').forEach((r) => r.addEventListener('change', () => $('#avisoNivel').classList.add('oculto')));
+}
 
 /* ---------- monta PAR-Q ---------- */
 $('#parq').innerHTML = PARQ.map((q, i) =>
@@ -643,7 +677,7 @@ function atualizaParq(){
 function montaTermo(){
   const algumSim = dados.parq.some((x) => x === true);
   $('#termo').innerHTML =
-    '<p>Eu, <b>' + esc(dados.nome || '—') + '</b>, CPF <b>' + esc(dados.cpf || '—') + '</b>, declaro que respondi ao PAR-Q com sinceridade e que estou em condições de participar do Desafio Bootcamp no nível <b>' + esc(dados.nivel || '—') + '</b>.</p>' +
+    '<p>Eu, <b>' + esc(dados.nome || '—') + '</b>, CPF <b>' + esc(dados.cpf || '—') + '</b>, declaro que respondi ao PAR-Q com sinceridade e que estou em condições de participar do Desafio Bootcamp no nível <b>' + esc(dados.nivel || '—') + '</b>' + (tempoLimite(dados.nivel) ? ', com tempo-limite de <b>' + tempoLimite(dados.nivel) + ' minutos</b>' : '') + '.</p>' +
     (algumSim ? '<p>Estou ciente de que respondi “sim” a pelo menos uma pergunta e que <b>devo apresentar atestado de liberação médica</b> à organização no dia do evento.</p>' : '') +
     '<p>Assumo a responsabilidade pela minha participação, comprometo-me a respeitar as orientações da organização e a levar <b>1 kg de alimento não perecível</b> no dia 05/12/2026.</p>' +
     '<p style="color:var(--texto2);font-size:13px">Ao tocar em “Assinar e concluir”, sua assinatura eletrônica será registrada com nome, data e hora.</p>';
@@ -679,7 +713,7 @@ $('#btnAvancar').addEventListener('click', async () => {
   if (enviando) return;
   if (etapa === 0){ if (!encerrado()) mostra(1); return; }
   if (etapa === 1){ if (await validaDados()) { montaCategoria(); mostra(2); } return; }
-  if (etapa === 2){ mostra(3); return; }
+  if (etapa === 2){ montaNiveis(); mostra(3); return; }
   if (etapa === 3){ const s = document.querySelector('input[name=nivel]:checked');
     if (!s){ $('#avisoNivel').classList.remove('oculto'); $('#avisoNivel').scrollIntoView({behavior:'smooth',block:'center'}); return; }
     dados.nivel = s.value; montaTermo(); atualizaParq(); mostra(4); return; }
@@ -775,7 +809,7 @@ function mostraErroSaudeSilencioso(){ mostraErroSaude('Responda todas as pergunt
 function confirma(r, assinadoEm){
   $('#okNumero').textContent = r.numero;
   const algumSim = dados.parq.some((x) => x);
-  const linhas = [['Atleta', dados.nome], ['CPF', dados.cpf], ['Categoria', dados.sexo + ' · ' + dados.categoria], ['Nível', dados.nivel],
+  const linhas = [['Atleta', dados.nome], ['CPF', dados.cpf], ['Categoria', dados.sexo + ' · ' + dados.categoria], ['Nível', dados.nivel], ['Tempo-limite', tempoLimite(dados.nivel) + ' minutos'],
     ['Evento', '05/12/2026 · Sesc Ler Araripina'], ['PAR-Q', algumSim ? 'Atestado médico obrigatório' : 'Apto (todas “não”)']];
   $('#comprovante').innerHTML = linhas.map(([a,b]) => '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>').join('');
   $('#okAssinatura').textContent = 'Assinado eletronicamente por ' + dados.nome + ' em ' + (r.dataHora || agoraBR(assinadoEm)) + '.';
