@@ -6,6 +6,10 @@
  * Resumo: Planilha > Extensões > Apps Script > cole este código >
  *         rode "configurar" uma vez > Implantar > App da Web
  *         (Executar como: Eu · Quem pode acessar: Qualquer pessoa).
+ *
+ * ATUALIZANDO uma versão anterior? Cole o código, rode "configurar" e depois
+ * Implantar > Gerenciar implantações > ✏️ Editar > Versão: Nova versão > Implantar.
+ * (NÃO use "Nova implantação", senão o endereço /exec muda.)
  */
 
 const CFG = {
@@ -23,23 +27,37 @@ const CFG = {
   PERGUNTAS_PARQ: 7,
 };
 
+/* Meta de tempo em minutos: [Iniciante, Intermediário, Avançado] */
+const META = {
+  Feminino:  { '18 a 29 anos': [14, 11, 8],  '30 a 39 anos': [15, 12, 9],
+               '40 a 49 anos': [16, 13, 10], '50 a 59 anos': [18, 14, 11] },
+  Masculino: { '18 a 29 anos': [12, 10, 7],  '30 a 39 anos': [13, 11, 8],
+               '40 a 49 anos': [14, 12, 9],  '50 a 59 anos': [16, 13, 10] },
+};
+
 const CABECALHO = [
   'Nº inscrição', 'Data/hora da inscrição', 'Nome completo', 'CPF', 'Nascimento', 'Idade no evento',
-  'Naipe', 'Categoria', 'Nível', 'WhatsApp', 'E-mail', 'Contato de emergência', 'Telefone de emergência',
+  'Naipe', 'Categoria', 'Nível', 'Meta de tempo (min)', 'Tempo realizado (mm:ss)',
+  'WhatsApp', 'E-mail', 'Contato de emergência', 'Telefone de emergência',
   'PAR-Q 1', 'PAR-Q 2', 'PAR-Q 3', 'PAR-Q 4', 'PAR-Q 5', 'PAR-Q 6', 'PAR-Q 7',
   'Atestado médico', 'Assinatura eletrônica', 'Data/hora da assinatura', 'LGPD',
   'Navegador', 'Check-in (dia)', 'Alimento entregue', 'Observações',
 ];
-const COL_CPF = 4; // coluna D
+const COL_CPF = 4;        // D
+const COL_NIVEL = 9;      // I
+const COL_META = 10;      // J
+const COL_TEMPO = 11;     // K
+const COL_ATESTADO = 23;  // W
 
 /* ------------------------------------------------------------------ */
-/* Rode UMA VEZ pelo editor (botão ▶ Executar) para preparar a planilha */
+/* Rode pelo editor (botão ▶ Executar) para preparar/atualizar a planilha */
 /* ------------------------------------------------------------------ */
 function configurar() {
   const aba = abaInscricoes_();
+  formatarTempo_(aba);
   montarResumo_();
   SpreadsheetApp.getActive().setActiveSheet(aba);
-  SpreadsheetApp.getActive().toast('Planilha pronta! Agora faça a implantação como App da Web.', 'Desafio Bootcamp', 8);
+  SpreadsheetApp.getActive().toast('Planilha pronta! Se for atualização, publique uma nova versão da implantação.', 'Desafio Bootcamp', 8);
 }
 
 /* ------------------------------ entrada ------------------------------ */
@@ -94,6 +112,8 @@ function inscrever_(d) {
       d.parq.some(function (x) { return typeof x !== 'boolean'; })) return invalido_('Responda todo o PAR-Q.');
   if (d.aceite !== true || d.lgpd !== true) return invalido_('É preciso aceitar o termo.');
 
+  const categoria = faixa[0] + ' a ' + faixa[1] + ' anos';
+  const meta = metaDe_(d.sexo, categoria, d.nivel);
   const algumSim = d.parq.some(function (x) { return x; });
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -107,7 +127,7 @@ function inscrever_(d) {
     const quando = Utilities.formatDate(agora, CFG.FUSO, 'dd/MM/yyyy HH:mm:ss');
     const valores = [
       numero, quando, txt_(nome, 90), fmtCpf_(cpf), d.nascimento, idade,
-      d.sexo, faixa[0] + ' a ' + faixa[1] + ' anos', d.nivel,
+      d.sexo, categoria, d.nivel, meta, '',
       txt_(d.whatsapp, 20), txt_(d.email, 90), txt_(d.emergNome, 60), txt_(d.emergTel, 20),
     ].concat(d.parq.map(function (x) { return x ? 'SIM' : 'NÃO'; })).concat([
       algumSim ? 'OBRIGATÓRIO – apresentar no dia' : 'Não necessário',
@@ -118,9 +138,9 @@ function inscrever_(d) {
       '', '', '',
     ]);
     aba.getRange(linha, 1, 1, valores.length).setNumberFormat('@').setValues([valores.map(String)]);
-    if (algumSim) aba.getRange(linha, 21).setBackground('#FFE8A3').setFontWeight('bold');
+    if (algumSim) aba.getRange(linha, COL_ATESTADO).setBackground('#FFE8A3').setFontWeight('bold');
     SpreadsheetApp.flush();
-    return { ok: true, numero: numero, dataHora: Utilities.formatDate(agora, CFG.FUSO, "dd/MM/yyyy 'às' HH:mm") };
+    return { ok: true, numero: numero, meta: meta, dataHora: Utilities.formatDate(agora, CFG.FUSO, "dd/MM/yyyy 'às' HH:mm") };
   } finally {
     lock.releaseLock();
   }
@@ -137,11 +157,62 @@ function abaInscricoes_() {
     aba.setFrozenRows(1);
     aba.setFrozenColumns(3);
     aba.setColumnWidth(3, 260);
-    aba.getRange('A:AB').setNumberFormat('@');
+    aba.getRange(1, 1, aba.getMaxRows(), CABECALHO.length).setNumberFormat('@');
     const def = ss.getSheetByName('Página1') || ss.getSheetByName('Sheet1');
     if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
+    formatarTempo_(aba);
+  } else if (String(aba.getRange(1, COL_META).getValue()) !== CABECALHO[COL_META - 1]) {
+    migrarColunasTempo_(aba);
   }
   return aba;
+}
+
+/* Planilha criada pela versão anterior: insere Meta/Tempo depois de "Nível"
+   e preenche a meta das inscrições que já existem. */
+function migrarColunasTempo_(aba) {
+  aba.insertColumnsAfter(COL_NIVEL, 2);
+  aba.getRange(1, COL_META, 1, 2).setValues([[CABECALHO[COL_META - 1], CABECALHO[COL_TEMPO - 1]]])
+    .setFontWeight('bold').setBackground('#E38E3C').setFontColor('#0B0B0B').setWrap(true);
+  aba.getRange(1, COL_META, aba.getMaxRows(), 2).setNumberFormat('@');
+  const n = aba.getLastRow() - 1;
+  if (n > 0) {
+    const base = aba.getRange(2, 7, n, 3).getValues(); // Naipe, Categoria, Nível
+    aba.getRange(2, COL_META, n, 1).setValues(base.map(function (r) {
+      const m = metaDe_(String(r[0]), String(r[1]), String(r[2]));
+      return [m === '' ? '' : String(m)];
+    }));
+  }
+  formatarTempo_(aba);
+}
+
+/* Destaques da coluna "Tempo realizado": verde = bateu a meta, vermelho = passou. */
+function formatarTempo_(aba) {
+  aba.setColumnWidth(COL_META, 110);
+  aba.setColumnWidth(COL_TEMPO, 130);
+  const faixa = aba.getRange(2, COL_TEMPO, aba.getMaxRows() - 1, 1);
+  const k = 'K2', j = 'J2';
+  const min = minutosFormula_(k);
+  const regras = aba.getConditionalFormatRules().filter(function (r) {
+    return !r.getRanges().some(function (g) { return g.getColumn() === COL_TEMPO; });
+  });
+  regras.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied('=AND(' + k + '<>"",' + min + '<=VALUE(' + j + '))')
+    .setBackground('#C8F0D2').setFontColor('#11612A').setBold(true).setRanges([faixa]).build());
+  regras.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied('=AND(' + k + '<>"",' + min + '>VALUE(' + j + '))')
+    .setBackground('#FFD9D3').setFontColor('#9B2A1C').setRanges([faixa]).build());
+  aba.setConditionalFormatRules(regras);
+  faixa.setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireFormulaSatisfied('=REGEXMATCH(' + k + ',"^\\d{1,2}:\\d{2}$")')
+    .setAllowInvalid(true)
+    .setHelpText('Digite o tempo no formato minutos:segundos, ex.: 12:45')
+    .build());
+}
+
+/* Converte "12:45" (ou "12") em minutos decimais, dentro de uma fórmula. */
+function minutosFormula_(c) {
+  return 'IFERROR(IF(ISNUMBER(FIND(":",' + c + ')),VALUE(LEFT(' + c + ',FIND(":",' + c + ')-1))+VALUE(MID(' + c +
+         ',FIND(":",' + c + ')+1,2))/60,VALUE(' + c + ')),9999)';
 }
 
 function buscarCpf_(aba, cpfDig) {
@@ -185,20 +256,44 @@ function montarResumo_() {
     r.getRange(l, 4).setFormula('=B' + l + '+C' + l);
   });
 
-  r.getRange('A16').setValue('Atestados médicos a conferir no dia');
-  r.getRange('D16').setFormula('=COUNTIF(' + I + 'U:U,"OBRIGATÓRIO*")');
-  r.getRange('A17').setValue('Alimentos esperados (kg)');
-  r.getRange('D17').setFormula('=D9');
+  const K = I + 'K2:K', J = I + 'J2:J', G = I + 'G2:G';
+  const bateu = function (sexo) {
+    return '=ARRAYFORMULA(SUMPRODUCT((' + K + '<>"")' + (sexo ? '*(' + G + '="' + sexo + '")' : '') +
+           '*(' + minutosFormula_(K) + '<=IFERROR(VALUE(' + J + '),0))))';
+  };
+  const fez = function (sexo) {
+    return '=SUMPRODUCT((' + K + '<>"")' + (sexo ? '*(' + G + '="' + sexo + '")' : '') + ')';
+  };
+  r.getRange('A16:D16').setValues([['No dia do evento', 'Feminino', 'Masculino', 'Total']]);
+  r.getRange('A17').setValue('Concluíram o circuito (tempo anotado)');
+  r.getRange('B17').setFormula(fez('Feminino'));
+  r.getRange('C17').setFormula(fez('Masculino'));
+  r.getRange('D17').setFormula(fez(''));
+  r.getRange('A18').setValue('Bateram a meta de tempo');
+  r.getRange('B18').setFormula(bateu('Feminino'));
+  r.getRange('C18').setFormula(bateu('Masculino'));
+  r.getRange('D18').setFormula(bateu(''));
 
-  [r.getRange('A4:D4'), r.getRange('A11:D11')].forEach(function (g) {
+  r.getRange('A20').setValue('Atestados médicos a conferir no dia');
+  r.getRange('D20').setFormula('=COUNTIF(' + I + 'W:W,"OBRIGATÓRIO*")');
+  r.getRange('A21').setValue('Alimentos esperados (kg)');
+  r.getRange('D21').setFormula('=D9');
+
+  [r.getRange('A4:D4'), r.getRange('A11:D11'), r.getRange('A16:D16')].forEach(function (g) {
     g.setFontWeight('bold').setBackground('#E38E3C').setFontColor('#0B0B0B');
   });
   r.getRange('A9:D9').setFontWeight('bold').setBackground('#EEEEEE');
-  r.getRange('A16:D17').setFontWeight('bold');
-  r.setColumnWidth(1, 260);
+  r.getRange('A18:D18').setFontWeight('bold').setFontColor('#11612A');
+  r.getRange('A20:D21').setFontWeight('bold');
+  r.setColumnWidth(1, 280);
 }
 
 /* ------------------------------ utilidades ------------------------------ */
+function metaDe_(sexo, categoria, nivel) {
+  const t = (META[sexo] || {})[categoria];
+  const i = CFG.NIVEIS.indexOf(nivel);
+  return t && i >= 0 ? t[i] : '';
+}
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }

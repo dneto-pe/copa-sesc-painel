@@ -57,11 +57,11 @@ O app mostra a cada atleta o tempo-limite da sua própria categoria e naipe, e o
 
 ## O que a planilha registra
 
-**Aba Inscrições** (uma linha por atleta): nº da inscrição (DB-0001…), data/hora, nome, CPF, nascimento, idade no dia do evento, naipe, categoria, nível, WhatsApp, e-mail, contato de emergência, as 7 respostas do PAR-Q, **Atestado médico** (a célula fica amarela quando é obrigatório), assinatura eletrônica com data/hora, LGPD e navegador.
+**Aba Inscrições** (uma linha por atleta): nº da inscrição (DB-0001…), data/hora, nome, CPF, nascimento, idade no dia do evento, naipe, categoria, nível, **Meta de tempo (min)** (preenchida sozinha), **Tempo realizado (mm:ss)** (você digita no dia, ex.: `12:45`; fica verde se bateu a meta e vermelho se passou), WhatsApp, e-mail, contato de emergência, as 7 respostas do PAR-Q, **Atestado médico** (a célula fica amarela quando é obrigatório), assinatura eletrônica com data/hora, LGPD e navegador.
 
 As colunas **Check-in (dia)**, **Alimento entregue** e **Observações** ficam em branco para você usar no dia do evento.
 
-**Aba Resumo** (atualiza sozinha): total por categoria × naipe, total por nível, quantidade de atestados a conferir e quilos de alimento esperados.
+**Aba Resumo** (atualiza sozinha): total por categoria × naipe, total por nível, quantos concluíram e quantos **bateram a meta de tempo** (por naipe), atestados a conferir e quilos de alimento esperados.
 
 ## Regras já embutidas
 
