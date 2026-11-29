@@ -331,7 +331,7 @@ button,input,select{font:inherit;color:inherit}
         <div class="info">
           <div class="rot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7C10 3 6 3 6 5.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z"/></svg>Inscrição</div>
           <div class="val">Gratuita</div>
-          <div class="sub">Vagas ilimitadas</div>
+          <div class="sub"><b style="color:var(--laranja)">Vagas limitadas</b> · garanta já a sua</div>
         </div>
         <div class="info larga">
           <div class="rot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 13H7z"/><path d="M5 8h14M9 8V5a3 3 0 0 1 6 0v3"/></svg>Leve no dia do evento</div>
@@ -381,6 +381,7 @@ button,input,select{font:inherit;color:inherit}
   <section class="tela etapa oculto" id="t-dados">
     <h2>Seus <em>dados</em></h2>
     <p class="intro">Preencha com atenção. Seu nome vai na lista de largada e no comprovante.</p>
+    <div class="aviso laranja" style="margin-top:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg><div><b>Vagas limitadas.</b>A inscrição só vale depois que você concluir todas as etapas e receber o número de confirmação.</div></div>
 
     <div class="campo" data-campo="nome">
       <label for="nome">Nome completo</label>
@@ -488,7 +489,7 @@ button,input,select{font:inherit;color:inherit}
     <div class="ok-topo">
       <div class="ok-selo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
       <h2>Inscrição confirmada!</h2>
-      <p>Nos vemos no Desafio Bootcamp.</p>
+      <p>Sua vaga está garantida. Nos vemos no Desafio Bootcamp!</p>
       <div class="num"><span id="okNumero">DB-0000</span></div>
     </div>
     <div class="etapa" style="padding-top:4px">
@@ -533,6 +534,7 @@ const CONFIG = {
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbx1J_DaVWhNDlWmMOxyfDGU0cigLPoJskg3gK7GSor18PKVf8Lwb8NaPBU2CfKsorwRyg/exec',
 
   PRAZO: '2026-12-05T12:00:00-03:00',   // fim das inscrições (05/12, meio-dia)
+  VAGAS_ENCERRADAS: false,              // mude para true quando as vagas acabarem (a organização pede e eu republico)
   DATA_EVENTO: [2026, 12, 5],           // usada para calcular a idade/categoria
   HORARIO: '15h',                        // ex.: '7h' — vazio mostra "a confirmar"
   IDADE_MIN: 18,
@@ -624,7 +626,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;'
 function agoraBR(d = new Date()){
   return d.toLocaleDateString('pt-BR',{timeZone:'America/Recife'}) + ' às ' +
          d.toLocaleTimeString('pt-BR',{timeZone:'America/Recife',hour:'2-digit',minute:'2-digit'}); }
-const encerrado = () => Date.now() >= prazo.getTime();
+const encerrado = () => CONFIG.VAGAS_ENCERRADAS || Date.now() >= prazo.getTime();
+const msgEncerrado = () => CONFIG.VAGAS_ENCERRADAS ? 'As vagas foram preenchidas e as inscrições estão encerradas.' : 'As inscrições foram encerradas em 05/12/2026 ao meio-dia.';
 
 /* ---------- máscaras nos campos ---------- */
 [['cpf',mascaraCpf],['whats',mascaraTel],['emTel',mascaraTel],['nasc',mascaraData]].forEach(([id,fn]) => {
@@ -753,7 +756,7 @@ async function validaDados(){
   try {
     const r = await api({ acao: 'verificar', cpf: dados.cpf });
     if (r && r.existe){ mostraErroDados(msgDuplicado(r.numero)); marcaErro('cpf', 'Este CPF já está inscrito.'); return false; }
-    if (r && r.erro === 'encerrado'){ mostraErroDados('As inscrições foram encerradas.'); return false; }
+    if (r && r.erro === 'encerrado'){ mostraErroDados(msgEncerrado()); return false; }
     ultimoCpfVerificado = soDig(cpf);
     return true;
   } catch (e) {
@@ -784,7 +787,7 @@ async function enviar(){
   const t = $('#chkTermo').checked, l = $('#chkLgpd').checked;
   $('#chkTermoBox').classList.toggle('pendente', !t); $('#chkLgpdBox').classList.toggle('pendente', !l);
   if (!t || !l){ mostraErroSaude('Marque as duas caixas de confirmação para assinar.'); return; }
-  if (encerrado()){ mostraErroSaude('As inscrições foram encerradas em 05/12/2026 ao meio-dia.'); return; }
+  if (encerrado()){ mostraErroSaude(msgEncerrado()); return; }
 
   const assinadoEm = new Date();
   const payload = { acao: 'inscrever', nome: dados.nome, cpf: dados.cpf, nascimento: dados.nascimento, sexo: dados.sexo,
@@ -798,7 +801,7 @@ async function enviar(){
   carregando(false);
   if (!r || !r.ok){
     if (r && r.erro === 'duplicado') mostraErroSaude(msgDuplicado(r.numero));
-    else if (r && r.erro === 'encerrado') mostraErroSaude('As inscrições foram encerradas em 05/12/2026 ao meio-dia.');
+    else if (r && r.erro === 'encerrado') mostraErroSaude(msgEncerrado());
     else mostraErroSaude('<b>Não foi possível concluir.</b>' + esc((r && r.mensagem) || 'Tente novamente em instantes.'));
     return;
   }
@@ -841,9 +844,9 @@ function apiDemo(p){
 /* ---------- contagem regressiva ---------- */
 function tique(){
   const ms = prazo.getTime() - Date.now();
-  if (ms <= 0){
-    $('#faixaTopo').textContent = 'Inscrições encerradas';
-    $('#rotPrazo').textContent = 'Inscrições encerradas em 05/12 ao meio-dia';
+  if (CONFIG.VAGAS_ENCERRADAS || ms <= 0){
+    $('#faixaTopo').textContent = CONFIG.VAGAS_ENCERRADAS ? 'Vagas esgotadas!' : 'Inscrições encerradas';
+    $('#rotPrazo').textContent = CONFIG.VAGAS_ENCERRADAS ? 'Vagas preenchidas · inscrições encerradas' : 'Inscrições encerradas em 05/12 ao meio-dia';
     $('#contagem').classList.add('oculto');
     if (etapa === 0){ const b = $('#btnAvancar'); b.textContent = 'Inscrições encerradas'; b.disabled = true; }
     return;
