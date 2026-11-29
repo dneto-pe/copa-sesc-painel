@@ -451,7 +451,7 @@ button,input,select{font:inherit;color:inherit}
   <!-- =============== 3. NÍVEL =============== -->
   <section class="tela etapa oculto" id="t-nivel">
     <h2>Seu <em>nível</em></h2>
-    <p class="intro">Os exercícios são os mesmos para todos. O que muda entre os níveis é o <b>tempo-limite</b> para completar o circuito.</p>
+    <p class="intro">Os exercícios são os mesmos para todos. O que muda entre os níveis é a <b>meta de tempo</b> para completar o circuito.</p>
     <div class="circuito" id="circuito"></div>
     <div class="subtitulo">Escolha seu nível <small id="nivelCat" style="font-family:var(--corpo);font-style:normal;font-weight:600;text-transform:none;color:var(--texto2);font-size:14px;margin-left:6px"></small></div>
     <div id="listaNiveis" role="radiogroup" aria-label="Nível"></div>
@@ -644,7 +644,7 @@ $('#circuito').innerHTML = '<div class="circ-tit">O circuito <small>igual para t
     ? '<div class="circ-volta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 3 3 3 1M11 15l-2-4"/></svg>1 volta correndo na quadra</div>'
     : '<div class="circ-est"><b>' + esc(c.estacao) + '</b><ul>' + c.ex.map(([n, d, r]) =>
         '<li><span>' + esc(n) + (d ? ' <i>(' + esc(d) + ')</i>' : '') + '</span><em>' + esc(r) + '</em></li>').join('') + '</ul></div>').join('') +
-  '<p class="circ-nota">Vence o desafio quem completar todo o circuito dentro do <b>tempo-limite</b> do seu nível. O cronômetro corre do início da Estação 1 até a última repetição da Estação 4.</p>';
+  '<p class="circ-nota">🏅 <b>Todos que concluírem o circuito ganham medalha.</b> A meta de tempo é o seu desafio pessoal: quem terminar dentro dela bate a meta do seu nível. O cronômetro corre do início da Estação 1 até a última repetição da Estação 4.</p>';
 
 function montaNiveis(){
   const sel = dados.nivel;
@@ -655,7 +655,7 @@ function montaNiveis(){
       '<div class="card"><div class="cab"><span class="marca"></span><span class="nome">' + esc(n.id) + '</span>' +
       '<span class="barras" aria-hidden="true">' + [1,2,3].map((i) => '<i' + (i <= n.barras ? ' class="on"' : '') + '></i>').join('') + '</span></div>' +
       '<div class="resumo">' + esc(n.resumo) + '</div>' +
-      '<div class="limite"><span>Seu tempo-limite</span><b>' + (t ? t + ' min' : '—') + '</b></div></div></label>';
+      '<div class="limite"><span>Sua meta de tempo</span><b>' + (t ? t + ' min' : '—') + '</b></div></div></label>';
   }).join('');
   document.querySelectorAll('input[name=nivel]').forEach((r) => r.addEventListener('change', () => $('#avisoNivel').classList.add('oculto')));
 }
@@ -677,7 +677,7 @@ function atualizaParq(){
 function montaTermo(){
   const algumSim = dados.parq.some((x) => x === true);
   $('#termo').innerHTML =
-    '<p>Eu, <b>' + esc(dados.nome || '—') + '</b>, CPF <b>' + esc(dados.cpf || '—') + '</b>, declaro que respondi ao PAR-Q com sinceridade e que estou em condições de participar do Desafio Bootcamp no nível <b>' + esc(dados.nivel || '—') + '</b>' + (tempoLimite(dados.nivel) ? ', com tempo-limite de <b>' + tempoLimite(dados.nivel) + ' minutos</b>' : '') + '.</p>' +
+    '<p>Eu, <b>' + esc(dados.nome || '—') + '</b>, CPF <b>' + esc(dados.cpf || '—') + '</b>, declaro que respondi ao PAR-Q com sinceridade e que estou em condições de participar do Desafio Bootcamp no nível <b>' + esc(dados.nivel || '—') + '</b>' + (tempoLimite(dados.nivel) ? ', com meta de tempo de <b>' + tempoLimite(dados.nivel) + ' minutos</b>' : '') + '.</p>' +
     (algumSim ? '<p>Estou ciente de que respondi “sim” a pelo menos uma pergunta e que <b>devo apresentar atestado de liberação médica</b> à organização no dia do evento.</p>' : '') +
     '<p>Assumo a responsabilidade pela minha participação, comprometo-me a respeitar as orientações da organização e a levar <b>1 kg de alimento não perecível</b> no dia 05/12/2026.</p>' +
     '<p style="color:var(--texto2);font-size:13px">Ao tocar em “Assinar e concluir”, sua assinatura eletrônica será registrada com nome, data e hora.</p>';
@@ -809,7 +809,7 @@ function mostraErroSaudeSilencioso(){ mostraErroSaude('Responda todas as pergunt
 function confirma(r, assinadoEm){
   $('#okNumero').textContent = r.numero;
   const algumSim = dados.parq.some((x) => x);
-  const linhas = [['Atleta', dados.nome], ['CPF', dados.cpf], ['Categoria', dados.sexo + ' · ' + dados.categoria], ['Nível', dados.nivel], ['Tempo-limite', tempoLimite(dados.nivel) + ' minutos'],
+  const linhas = [['Atleta', dados.nome], ['CPF', dados.cpf], ['Categoria', dados.sexo + ' · ' + dados.categoria], ['Nível', dados.nivel], ['Meta de tempo', tempoLimite(dados.nivel) + ' minutos'],
     ['Evento', '05/12/2026 · Sesc Ler Araripina'], ['PAR-Q', algumSim ? 'Atestado médico obrigatório' : 'Apto (todas “não”)']];
   $('#comprovante').innerHTML = linhas.map(([a,b]) => '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>').join('');
   $('#okAssinatura').textContent = 'Assinado eletronicamente por ' + dados.nome + ' em ' + (r.dataHora || agoraBR(assinadoEm)) + '.';
