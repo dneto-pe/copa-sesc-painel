@@ -196,14 +196,14 @@ function formatarTempo_(aba) {
     return !r.getRanges().some(function (g) { return g.getColumn() === COL_TEMPO; });
   });
   regras.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenFormulaSatisfied('=AND(' + k + '<>"",' + min + '<=VALUE(' + j + '))')
+    .whenFormulaSatisfied(fx_('=AND(' + k + '<>"",' + min + '<=VALUE(' + j + '))'))
     .setBackground('#C8F0D2').setFontColor('#11612A').setBold(true).setRanges([faixa]).build());
   regras.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenFormulaSatisfied('=AND(' + k + '<>"",' + min + '>VALUE(' + j + '))')
+    .whenFormulaSatisfied(fx_('=AND(' + k + '<>"",' + min + '>VALUE(' + j + '))'))
     .setBackground('#FFD9D3').setFontColor('#9B2A1C').setRanges([faixa]).build());
   aba.setConditionalFormatRules(regras);
   faixa.setDataValidation(SpreadsheetApp.newDataValidation()
-    .requireFormulaSatisfied('=REGEXMATCH(' + k + ',"^\\d{1,2}:\\d{2}$")')
+    .requireFormulaSatisfied(fx_('=REGEXMATCH(TO_TEXT(' + k + '),"^[0-9]+:[0-9][0-9]$")'))
     .setAllowInvalid(true)
     .setHelpText('Digite o tempo no formato minutos:segundos, ex.: 12:45')
     .build());
@@ -238,22 +238,22 @@ function montarResumo_() {
   faixas.forEach(function (fx, i) {
     const l = 5 + i;
     r.getRange(l, 1).setValue(fx);
-    r.getRange(l, 2).setFormula('=COUNTIFS(' + I + 'H:H,A' + l + ',' + I + 'G:G,"Feminino")');
-    r.getRange(l, 3).setFormula('=COUNTIFS(' + I + 'H:H,A' + l + ',' + I + 'G:G,"Masculino")');
-    r.getRange(l, 4).setFormula('=B' + l + '+C' + l);
+    r.getRange(l, 2).setFormula(fx_('=COUNTIFS(' + I + 'H:H,A' + l + ',' + I + 'G:G,"Feminino")'));
+    r.getRange(l, 3).setFormula(fx_('=COUNTIFS(' + I + 'H:H,A' + l + ',' + I + 'G:G,"Masculino")'));
+    r.getRange(l, 4).setFormula(fx_('=B' + l + '+C' + l));
   });
   r.getRange('A9').setValue('TOTAL');
-  r.getRange('B9').setFormula('=SUM(B5:B8)');
-  r.getRange('C9').setFormula('=SUM(C5:C8)');
-  r.getRange('D9').setFormula('=SUM(D5:D8)');
+  r.getRange('B9').setFormula(fx_('=SUM(B5:B8)'));
+  r.getRange('C9').setFormula(fx_('=SUM(C5:C8)'));
+  r.getRange('D9').setFormula(fx_('=SUM(D5:D8)'));
 
   r.getRange('A11:D11').setValues([['Nível', 'Feminino', 'Masculino', 'Total']]);
   CFG.NIVEIS.forEach(function (nv, i) {
     const l = 12 + i;
     r.getRange(l, 1).setValue(nv);
-    r.getRange(l, 2).setFormula('=COUNTIFS(' + I + 'I:I,A' + l + ',' + I + 'G:G,"Feminino")');
-    r.getRange(l, 3).setFormula('=COUNTIFS(' + I + 'I:I,A' + l + ',' + I + 'G:G,"Masculino")');
-    r.getRange(l, 4).setFormula('=B' + l + '+C' + l);
+    r.getRange(l, 2).setFormula(fx_('=COUNTIFS(' + I + 'I:I,A' + l + ',' + I + 'G:G,"Feminino")'));
+    r.getRange(l, 3).setFormula(fx_('=COUNTIFS(' + I + 'I:I,A' + l + ',' + I + 'G:G,"Masculino")'));
+    r.getRange(l, 4).setFormula(fx_('=B' + l + '+C' + l));
   });
 
   const K = I + 'K2:K', J = I + 'J2:J', G = I + 'G2:G';
@@ -266,18 +266,18 @@ function montarResumo_() {
   };
   r.getRange('A16:D16').setValues([['No dia do evento', 'Feminino', 'Masculino', 'Total']]);
   r.getRange('A17').setValue('Concluíram o circuito (tempo anotado)');
-  r.getRange('B17').setFormula(fez('Feminino'));
-  r.getRange('C17').setFormula(fez('Masculino'));
-  r.getRange('D17').setFormula(fez(''));
+  r.getRange('B17').setFormula(fx_(fez('Feminino')));
+  r.getRange('C17').setFormula(fx_(fez('Masculino')));
+  r.getRange('D17').setFormula(fx_(fez('')));
   r.getRange('A18').setValue('Bateram a meta de tempo');
-  r.getRange('B18').setFormula(bateu('Feminino'));
-  r.getRange('C18').setFormula(bateu('Masculino'));
-  r.getRange('D18').setFormula(bateu(''));
+  r.getRange('B18').setFormula(fx_(bateu('Feminino')));
+  r.getRange('C18').setFormula(fx_(bateu('Masculino')));
+  r.getRange('D18').setFormula(fx_(bateu('')));
 
   r.getRange('A20').setValue('Atestados médicos a conferir no dia');
-  r.getRange('D20').setFormula('=COUNTIF(' + I + 'W:W,"OBRIGATÓRIO*")');
+  r.getRange('D20').setFormula(fx_('=COUNTIF(' + I + 'W:W,"OBRIGATÓRIO*")'));
   r.getRange('A21').setValue('Alimentos esperados (kg)');
-  r.getRange('D21').setFormula('=D9');
+  r.getRange('D21').setFormula(fx_('=D9'));
 
   [r.getRange('A4:D4'), r.getRange('A11:D11'), r.getRange('A16:D16')].forEach(function (g) {
     g.setFontWeight('bold').setBackground('#E38E3C').setFontColor('#0B0B0B');
@@ -289,6 +289,17 @@ function montarResumo_() {
 }
 
 /* ------------------------------ utilidades ------------------------------ */
+/* Planilhas em português (e outras localidades) usam ';' como separador de argumentos. */
+function fx_(f) {
+  if (/^(en|ja|ko|zh|he|th)/i.test(SpreadsheetApp.getActive().getSpreadsheetLocale())) return f;
+  let q = false, o = '';
+  for (let i = 0; i < f.length; i++) {
+    const c = f[i];
+    if (c === '"') q = !q;
+    o += (c === ',' && !q) ? ';' : c;
+  }
+  return o;
+}
 function metaDe_(sexo, categoria, nivel) {
   const t = (META[sexo] || {})[categoria];
   const i = CFG.NIVEIS.indexOf(nivel);
