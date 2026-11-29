@@ -267,6 +267,14 @@ button,input,select{font:inherit;color:inherit}
 .assinatura{font-size:13px;color:var(--texto2);text-align:center;margin:4px 0 12px}
 
 .demo{background:#3a2a00;color:#ffdd8a;font-size:13px;text-align:center;padding:6px 10px;font-weight:600}
+.duvidas{display:flex;align-items:center;gap:14px;background:#12261a;border:1.5px solid var(--ok);border-radius:var(--raio);padding:14px 16px;margin:0 0 12px;color:var(--texto);text-decoration:none}
+.duvidas svg{width:34px;height:34px;flex:none;color:var(--ok)}
+.duvidas small{display:block;color:#b9dfc4;font-size:13px;font-weight:600}
+.duvidas b{font-family:var(--titulo);font-weight:800;font-style:italic;font-size:24px;line-height:1.1;letter-spacing:.2px}
+.parabens{background:linear-gradient(120deg,var(--laranja),var(--laranja-forte));color:#0b0b0b;border-radius:var(--raio);padding:16px;text-align:center}
+.parabens b{display:block;font-family:var(--titulo);font-weight:900;font-style:italic;text-transform:uppercase;font-size:30px;line-height:1.05}
+.parabens span{display:block;margin-top:6px;font-weight:600}
+.rodape a{color:var(--laranja);text-decoration:none;font-weight:700}
 .rodape{text-align:center;color:#6f6a63;font-size:12px;padding:20px 16px 0}
 
 /* ---------- impressão do comprovante ---------- */
@@ -353,6 +361,8 @@ button,input,select{font:inherit;color:inherit}
         </div>
       </div>
 
+      <a class="duvidas" href="https://wa.me/5587999537381?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20Desafio%20Bootcamp." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span><small>Dúvidas? Fale com a organização</small><b>WhatsApp (87) 99953-7381</b></span></a>
+
       <div class="info" style="margin-bottom:8px">
         <div class="rot">Como funciona (leva uns 3 minutos)</div>
         <ol class="passos" style="margin-top:6px">
@@ -362,7 +372,7 @@ button,input,select{font:inherit;color:inherit}
           <li><span><b>Saúde (PAR-Q)</b> – responda e assine com um clique.</span></li>
         </ol>
       </div>
-      <p class="rodape">Cada CPF pode fazer apenas uma inscrição.</p>
+      <p class="rodape">Cada CPF pode fazer apenas uma inscrição.<br>Dúvidas: <a href="https://wa.me/5587999537381" target="_blank" rel="noopener">WhatsApp (87) 99953-7381</a></p>
     </div>
   </section>
 
@@ -489,9 +499,10 @@ button,input,select{font:inherit;color:inherit}
     <div class="ok-topo">
       <div class="ok-selo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
       <h2>Inscrição confirmada!</h2>
-      <p>Sua vaga está garantida. Nos vemos no Desafio Bootcamp!</p>
+      <p>Sua vaga está garantida.</p>
       <div class="num"><span id="okNumero">DB-0000</span></div>
     </div>
+    <div class="etapa" style="padding-bottom:0"><div class="parabens"><b id="okParabens">Parabéns pela iniciativa!</b><span>Aguardamos você no evento, dia 05/12 às 15h, no Sesc Ler Araripina. 💪</span></div></div>
     <div class="etapa" style="padding-top:4px">
       <dl class="comprovante" id="comprovante"></dl>
       <p class="assinatura" id="okAssinatura"></p>
@@ -504,14 +515,15 @@ button,input,select{font:inherit;color:inherit}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 13H7z"/><path d="M5 8h14M9 8V5a3 3 0 0 1 6 0v3"/></svg>
         <div><b>Não esqueça: 1 kg de alimento não perecível</b>Entregue na chegada, no dia 05/12/2026.</div>
       </div>
+      <a class="duvidas" href="https://wa.me/5587999537381?text=Ol%C3%A1!%20Sou%20o%20atleta%20da%20inscri%C3%A7%C3%A3o%20%2A"  id="okDuvidas" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span><small>Ficou com alguma dúvida?</small><b>WhatsApp (87) 99953-7381</b></span></a>
       <div class="aviso verde">
         <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="40" r="20" fill="currentColor"/><path d="M18 2h12l6 18H24zM46 2H34l-6 18h12z" fill="currentColor" opacity=".6"/></svg>
-        <div><b>Medalha para todos os competidores!</b>Tire um print desta tela ou salve o comprovante.</div>
+        <div><b>Medalha para todos que concluírem o circuito!</b>Tire um print desta tela ou salve o comprovante.</div>
       </div>
     </div>
   </section>
 
-  <p class="rodape nao-imprimir" id="rodape">Sesc Ler Araripina · Desafio Bootcamp 2026</p>
+  <p class="rodape nao-imprimir" id="rodape">Sesc Ler Araripina · Desafio Bootcamp 2026 · Dúvidas: <a href="https://wa.me/5587999537381" target="_blank" rel="noopener" style="white-space:nowrap">(87) 99953-7381</a></p>
 </div>
 
 <!-- =============== BARRA DE BOTÕES =============== -->
@@ -811,6 +823,8 @@ function mostraErroSaudeSilencioso(){ mostraErroSaude('Responda todas as pergunt
 
 function confirma(r, assinadoEm){
   $('#okNumero').textContent = r.numero;
+  $('#okDuvidas').href = 'https://wa.me/5587999537381?text=' + encodeURIComponent('Olá! Sou ' + dados.nome + ', inscrição ' + r.numero + ' no Desafio Bootcamp. Tenho uma dúvida.');
+  $('#okParabens').textContent = 'Parabéns pela iniciativa, ' + (dados.nome.split(' ')[0] || '') + '!';
   const algumSim = dados.parq.some((x) => x);
   const linhas = [['Atleta', dados.nome], ['CPF', dados.cpf], ['Categoria', dados.sexo + ' · ' + dados.categoria], ['Nível', dados.nivel], ['Meta de tempo', tempoLimite(dados.nivel) + ' minutos'],
     ['Evento', '05/12/2026 · Sesc Ler Araripina'], ['PAR-Q', algumSim ? 'Atestado médico obrigatório' : 'Apto (todas “não”)']];
