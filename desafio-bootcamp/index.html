@@ -494,6 +494,7 @@ body.com-selo .app{padding-bottom:190px}
     <div class="termo" id="termo"></div>
     <label class="check" id="chkTermoBox"><input type="checkbox" id="chkTermo"><span>Li e concordo com o termo acima e declaro que as respostas do PAR-Q são verdadeiras.</span></label>
     <label class="check" id="chkLgpdBox"><input type="checkbox" id="chkLgpd"><span>Autorizo o Sesc a usar meus dados apenas para a organização do Desafio Bootcamp (LGPD).</span></label>
+    <label class="check" id="chkImagemBox"><input type="checkbox" id="chkImagem"><span>Autorizo o uso da minha imagem e voz em fotos e vídeos do evento para divulgação deste e de futuros eventos do Bootcamp, conforme o termo acima.</span></label>
     <div class="aviso vermelho oculto" id="avisoSaude" role="alert"></div>
   </section>
 
@@ -698,6 +699,7 @@ function montaTermo(){
     '<p>Eu, <b>' + esc(dados.nome || '—') + '</b>, CPF <b>' + esc(dados.cpf || '—') + '</b>, declaro que respondi ao PAR-Q com sinceridade e que estou em condições de participar do Desafio Bootcamp no nível <b>' + esc(dados.nivel || '—') + '</b>' + (tempoLimite(dados.nivel) ? ', com meta de tempo de <b>' + tempoLimite(dados.nivel) + ' minutos</b>' : '') + '.</p>' +
     (algumSim ? '<p>Estou ciente de que respondi “sim” a pelo menos uma pergunta e que <b>devo apresentar atestado de liberação médica</b> à organização no dia do evento.</p>' : '') +
     '<p>Assumo a responsabilidade pela minha participação, comprometo-me a respeitar as orientações da organização e a levar <b>1 kg de alimento não perecível</b> no dia 05/12/2026.</p>' +
+    '<p><b>Autorização de uso de imagem:</b> autorizo o Sesc Pernambuco – Sesc Ler Araripina, de forma gratuita e sem prazo determinado, a utilizar minha imagem e voz captadas em fotos e vídeos durante o Desafio Bootcamp, para divulgação institucional deste e de futuros eventos do Bootcamp e de outras ações do Sesc, em redes sociais, site, materiais impressos e imprensa, sem fins comerciais e sem que isso gere qualquer pagamento.</p>' +
     '<p style="color:var(--texto2);font-size:13px">Ao tocar em “Assinar e concluir”, sua assinatura eletrônica será registrada com nome, data e hora.</p>';
 }
 
@@ -799,16 +801,18 @@ async function enviar(){
   falt.forEach((i) => $('#q' + i).classList.add('pendente'));
   if (falt.length){ $('#q' + falt[0]).scrollIntoView({behavior:'smooth',block:'center'});
     mostraErroSaudeSilencioso(); return; }
-  const t = $('#chkTermo').checked, l = $('#chkLgpd').checked;
-  $('#chkTermoBox').classList.toggle('pendente', !t); $('#chkLgpdBox').classList.toggle('pendente', !l);
-  if (!t || !l){ mostraErroSaude('Marque as duas caixas de confirmação para assinar.'); return; }
+  const t = $('#chkTermo').checked, l = $('#chkLgpd').checked, im = $('#chkImagem').checked;
+  $('#chkTermoBox').classList.toggle('pendente', !t); $('#chkLgpdBox').classList.toggle('pendente', !l); $('#chkImagemBox').classList.toggle('pendente', !im);
+  if (!t || !l || !im){ mostraErroSaude('Marque as três caixas de confirmação para assinar.'); return; }
   if (encerrado()){ mostraErroSaude(msgEncerrado()); return; }
 
   const assinadoEm = new Date();
   const payload = { acao: 'inscrever', nome: dados.nome, cpf: dados.cpf, nascimento: dados.nascimento, sexo: dados.sexo,
     whatsapp: dados.whatsapp, email: dados.email, emergNome: dados.emergNome, emergTel: dados.emergTel,
     nivel: dados.nivel, parq: dados.parq, aceite: true, lgpd: true, aceiteCliente: assinadoEm.toISOString(),
-    navegador: navigator.userAgent.slice(0, 200) };
+    imagem: true,
+    // registra na planilha (coluna Navegador) qual versão do termo foi aceita
+    navegador: ('[Termo v2: c/ uso de imagem] ' + navigator.userAgent).slice(0, 200) };
   carregando(true, 'Enviando…');
   let r;
   try { r = await api(payload); }
