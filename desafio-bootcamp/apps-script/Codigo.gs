@@ -29,10 +29,10 @@ const CFG = {
 
 /* Meta de tempo em minutos: [Iniciante, Intermediário, Avançado] */
 const META = {
-  Feminino:  { '18 a 29 anos': [14, 11, 8],  '30 a 39 anos': [15, 12, 9],
-               '40 a 49 anos': [16, 13, 10], '50 a 59 anos': [18, 14, 11] },
-  Masculino: { '18 a 29 anos': [12, 10, 7],  '30 a 39 anos': [13, 11, 8],
-               '40 a 49 anos': [14, 12, 9],  '50 a 59 anos': [16, 13, 10] },
+  Feminino:  { '18 a 29 anos': [16, 13, 10], '30 a 39 anos': [17, 14, 11],
+               '40 a 49 anos': [18, 15, 12], '50 a 59 anos': [20, 16, 13] },
+  Masculino: { '18 a 29 anos': [14, 12, 9],  '30 a 39 anos': [15, 13, 10],
+               '40 a 49 anos': [16, 14, 11], '50 a 59 anos': [18, 15, 12] },
 };
 
 const CABECALHO = [
@@ -54,6 +54,7 @@ const COL_ATESTADO = 23;  // W
 /* ------------------------------------------------------------------ */
 function configurar() {
   const aba = abaInscricoes_();
+  recalcularMetas_(aba);
   formatarTempo_(aba);
   montarResumo_();
   SpreadsheetApp.getActive().setActiveSheet(aba);
@@ -183,6 +184,17 @@ function migrarColunasTempo_(aba) {
     }));
   }
   formatarTempo_(aba);
+}
+
+/* Atualiza a meta de tempo de todas as inscrições já feitas (usa a tabela META atual). */
+function recalcularMetas_(aba) {
+  const n = aba.getLastRow() - 1;
+  if (n < 1) return;
+  const base = aba.getRange(2, 7, n, 3).getValues(); // Naipe, Categoria, Nível
+  aba.getRange(2, COL_META, n, 1).setNumberFormat('@').setValues(base.map(function (r) {
+    const m = metaDe_(String(r[0]), String(r[1]), String(r[2]));
+    return [m === '' ? '' : String(m)];
+  }));
 }
 
 /* Destaques da coluna "Tempo realizado": verde = bateu a meta, vermelho = passou. */
