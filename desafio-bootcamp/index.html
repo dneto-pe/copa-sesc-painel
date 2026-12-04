@@ -573,15 +573,13 @@ const CONFIG = {
 const CIRCUITO = [
   { estacao: 'Estação 1', ex: [['Thruster', 'agachamento + desenvolvimento', '10 repetições'],
                                ['Russian twist', 'abdominal oblíquo', '20 repetições']] },
-  { volta: true },
   { estacao: 'Estação 2', ex: [['Push-up', 'flexão de braço', '15 repetições'],
                                ['Swing', 'kettlebell', '15 repetições']] },
-  { volta: true },
   { estacao: 'Estação 3', ex: [['Split squat', 'avanço alternado', '20 repetições (alternando as pernas)'],
                                ['Abdominal remador', '', '20 repetições']] },
-  { volta: true },
   { estacao: 'Estação 4', ex: [['Burpee', '', '15 repetições'],
                                ['Deadlift', 'levantamento terra', '20 repetições']] },
+  { volta: true },   // volta única na quadra, só depois da última estação
 ];
 
 /* CARGAS por nível (kg), na ordem [Estação 1, Estação 2, Estação 3, Estação 4] — iguais para homens e mulheres */
@@ -677,11 +675,11 @@ function limpaErro(campo){ const el = document.querySelector('[data-campo="'+cam
 /* ---------- monta circuito e níveis ---------- */
 $('#circuito').innerHTML = '<div class="circ-tit">O circuito <small>igual para todos os níveis</small></div>' +
   CIRCUITO.map((c) => c.volta
-    ? '<div class="circ-volta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 3 3 3 1M11 15l-2-4"/></svg>1 volta correndo na quadra</div>'
+    ? '<div class="circ-volta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 3 3 3 1M11 15l-2-4"/></svg>1 volta correndo na quadra (só ao final, depois da Estação 4)</div>'
     : '<div class="circ-est"><b>' + esc(c.estacao) + '</b><ul>' + c.ex.map(([n, d, r]) =>
         '<li><span>' + esc(n) + (d ? ' <i>(' + esc(d) + ')</i>' : '') + '</span><em>' + esc(r) + '</em></li>').join('') + '</ul></div>').join('') +
   '<p class="circ-nota">🏋️ Os exercícios e as repetições são iguais para todos. <b>A carga muda conforme o nível</b> (veja nos cartões abaixo) e é a mesma para homens e mulheres.</p>' +
-  '<p class="circ-nota">🏅 <b>Todos que concluírem o circuito ganham medalha.</b> A meta de tempo é o seu desafio pessoal: quem terminar dentro dela bate a meta do seu nível. O cronômetro corre do início da Estação 1 até a última repetição da Estação 4.</p>';
+  '<p class="circ-nota">🏅 <b>Todos que concluírem o circuito ganham medalha.</b> A meta de tempo é o seu desafio pessoal: quem terminar dentro dela bate a meta do seu nível. O cronômetro corre do início da Estação 1 até o fim da volta na quadra, feita depois da Estação 4.</p>';
 
 function montaNiveis(){
   const sel = dados.nivel;
